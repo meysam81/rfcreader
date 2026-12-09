@@ -16,10 +16,9 @@
   <a href="https://meysam81.github.io/rfcreader/"><img alt="Live site" src="https://img.shields.io/website?url=https%3A%2F%2Fmeysam81.github.io%2Frfcreader%2F&label=live%20site&style=flat-square"></a>
 </p>
 
-An RFC is published as plain text hard-wrapped at 72 columns, which scrolls sideways on a phone, and
-there is no page to search the whole catalogue by keyword or author. RFC Reader keeps a searchable
-index of the whole catalogue in your browser and re-wraps the text of any RFC to fit your screen.
-It is an independent project, not affiliated with the IETF or the RFC Editor.
+An RFC is published as plain text hard-wrapped at 72 columns, which scrolls sideways on a phone.
+RFC Reader keeps a searchable index of the whole catalogue in your browser and re-wraps the text of
+any RFC to fit your screen. It is an independent project, not affiliated with the IETF or the RFC Editor.
 
 ![RFC 9110 open in the reader on a phone, with the text-size and save buttons, the front matter and the abstract](assets/screenshots/reader.png)
 
