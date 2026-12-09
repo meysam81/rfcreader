@@ -1,64 +1,81 @@
-# RFC Reader
+<p align="center">
+  <img src="public/favicon.svg" alt="" width="96" height="96">
+</p>
 
-A fast, minimalist, **mobile-first** reader for IETF RFCs. Search the full
-catalogue by number, title, keyword, or author and read any RFC in a clean,
-accessible view — with dark mode, bookmarks, in-document navigation, and
-offline support.
+<h1 align="center">RFC Reader</h1>
 
-🔗 **Live:** https://meysam81.github.io/rfcreader
+<p align="center">
+  <strong>Search every IETF RFC and read it on a phone. The official pages are fixed-width plain text; this reflows them into a readable page with a table of contents.</strong>
+</p>
 
-## Features
+<p align="center">
+  <a href="https://github.com/meysam81/rfcreader/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meysam81/rfcreader/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/meysam81/rfcreader?style=flat-square"></a>
+  <a href="https://developer.mend.io/github/meysam81/rfcreader"><img alt="Renovate" src="https://img.shields.io/badge/renovate-enabled-1f8b4c?logo=renovatebot&logoColor=white&style=flat-square"></a>
+  <br>
+  <a href="https://meysam81.github.io/rfcreader/"><img alt="Live site" src="https://img.shields.io/website?url=https%3A%2F%2Fmeysam81.github.io%2Frfcreader%2F&label=live%20site&style=flat-square"></a>
+</p>
 
-- **Search everything** — a prebuilt index of every RFC (number, title,
-  authors, abstract, keywords) powers instant client-side fuzzy search.
-- **Filters & sorting** — narrow by status and stream, hide obsoleted RFCs,
-  sort by relevance, number, or year.
-- **Clean reader** — pagination noise stripped, auto table of contents,
-  `RFC NNNN` cross-references linked, adjustable text size.
-- **Bookmarks & history** — saved locally on your device, no account.
-- **Installable PWA** — add to your home screen; the app shell and the RFCs
-  you've read are cached for offline use.
-- **Dark mode**, full keyboard access, and reduced-motion support.
+An RFC is published as plain text hard-wrapped at 72 columns, which scrolls sideways on a phone.
+RFC Reader keeps a searchable index of the whole catalogue in your browser and re-wraps the text of
+any RFC to fit your screen. It is an independent project, not affiliated with the IETF or the RFC Editor.
+
+![RFC 9110 open in the reader on a phone, with the text-size and save buttons, the front matter and the abstract](assets/screenshots/reader.png)
+
+## Try it
+
+Open [meysam81.github.io/rfcreader](https://meysam81.github.io/rfcreader/) and type a number, a
+title word, a keyword or an author's name. It is a static site with no account and no sign-in.
+
+## What you get
+
+- Search over number, title, abstract, keywords and authors, with typo tolerance. Filter by status
+  and stream, hide RFCs that a later one obsoleted, and sort by relevance, number or year.
+- A reader that drops the page headers and footers, rejoins hard-wrapped paragraphs, keeps
+  diagrams and tables in a scrollable block, links `RFC NNNN` references and builds a table of
+  contents.
+- Adjustable text size, and a light or dark theme.
+- Bookmarks and a list of recently read RFCs, kept in your browser.
+- Internet-Drafts: one draft is in the index, and you can search for any other by its full name
+  (for example `draft-ietf-dkim-dkim2-spec`).
+- An installable web app with a service worker: the app, the search index and the RFCs you have
+  opened are cached for offline use.
 
 ## How RFC content is loaded
 
-This is a fully static site (GitHub Pages, no backend). The search index is
-generated at build time. Full RFC text is fetched in the browser on demand,
-trying multiple providers in order for resilience:
+The site is static and has no backend of its own.
 
-1. `rfc-editor.org` (direct)
-2. `ietf.org` (direct)
-3. public read-only CORS proxies (allorigins, corsproxy.io, jina.ai)
+- **The index.** `bun run build` downloads the RFC Editor's `rfc-index.xml` and writes a compact
+  `rfc-index.json` (about 7 MB, under 2 MB compressed) that ships with the site. The deployed site is
+  rebuilt every Monday, so new RFCs appear within a week. If the download fails, the build falls
+  back to a small seed list instead of failing.
+- **The text.** When you open an RFC, your browser fetches the plain text from `rfc-editor.org`
+  directly. If that fails or takes longer than 12 seconds it tries `ietf.org`, then three public
+  CORS proxies in turn (allorigins.win, corsproxy.io, r.jina.ai), and if all fail it links you to
+  the sources. The page says which source answered. At the time of writing `rfc-editor.org`
+  answers directly, so the proxies are a fallback.
+- **The cache.** A service worker keeps the index (refreshed in the background) and every RFC you
+  have opened for up to 30 days.
 
-Whatever responds first wins; if every provider fails, the reader links out to
-the canonical sources. Fetched documents are cached by the service worker.
+What leaves your browser: the number of each RFC you open goes to `rfc-editor.org`, or to a proxy
+if the fallback is used. Search runs locally on the downloaded index, and bookmarks and history
+stay in `localStorage`. The app has no analytics.
 
-## Tech stack
+## Limits
 
-[Astro](https://astro.build) · [Vue 3](https://vuejs.org) islands ·
-[Tailwind CSS 4](https://tailwindcss.com) · [MiniSearch](https://github.com/lucaong/minisearch) ·
-[vite-plugin-pwa](https://vite-pwa-org.netlify.app) · built with [Bun](https://bun.sh).
+- It needs JavaScript. Without it the page shows nothing.
+- RFC text comes from the RFC Editor as it is published, so the reflow is a best-effort guess:
+  an unusual table or diagram can end up as a paragraph. Each RFC links to the original.
 
-## Develop
+## Contributing
 
-```bash
-bun install
-bun run dev      # generates assets + starts the dev server
-bun run build    # type-check + production build into dist/
-bun run preview  # preview the production build
-```
-
-`bun run prepare:assets` generates the PWA icons and the search index
-(`public/rfc-index.json`). When the live RFC index can't be fetched (e.g. an
-offline build), it falls back to `scripts/seed-rfc-index.json` so the build
-always succeeds.
-
-## Deployment
-
-Pushing to `main` runs `.github/workflows/ci.yml`, which builds the site and
-deploys it to GitHub Pages. A weekly scheduled run keeps the catalogue current.
-Enable Pages with **Settings → Pages → Source: GitHub Actions**.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the stack, how to run it and how the site is deployed.
 
 ## License
 
-Apache-2.0
+[Apache 2.0](LICENSE).
+
+---
+
+If RFC Reader saves you a sideways scroll, a [star](https://github.com/meysam81/rfcreader) helps
+other people find it.
