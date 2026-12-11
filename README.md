@@ -78,4 +78,5 @@ stay in `localStorage`. The app has no analytics.
 ---
 
 If RFC Reader saves you a sideways scroll, a [star](https://github.com/meysam81/rfcreader) helps
-other people find it.
+other people find it. If you want to back the work, you can
+[sponsor it](https://github.com/sponsors/meysam81).
