@@ -80,11 +80,13 @@ export default defineConfig({
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     },
-    // Astro 7 minifies CSS with Lightning CSS for the newest browsers only,
-    // which drops -webkit-backdrop-filter: Safari before 18 needs it for the
-    // blurred header. These are Vite's default targets.
+    // Astro 7 minifies CSS for the newest browsers only. That drops
+    // -webkit-backdrop-filter, which Safari before 18 needs for the blurred
+    // header, and it writes media queries in range syntax, (width >= 40rem),
+    // which Safari before 16.4 ignores. The minifier lowers only what a
+    // target lacks, so name a Safari that has no range queries yet.
     build: {
-      cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
+      cssTarget: ["chrome111", "edge111", "firefox114", "safari16.2", "ios16.2"],
     },
   },
 });
