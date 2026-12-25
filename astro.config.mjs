@@ -13,6 +13,9 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: "ignore",
+  // Astro 7 defaults to JSX whitespace rules, which drop the space between
+  // inline elements ("Source Issues License" became "SourceIssuesLicense").
+  compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   build: { inlineStylesheets: "auto" },
   integrations: [
@@ -76,6 +79,12 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    },
+    // Astro 7 minifies CSS with Lightning CSS for the newest browsers only,
+    // which drops -webkit-backdrop-filter: Safari before 18 needs it for the
+    // blurred header. These are Vite's default targets.
+    build: {
+      cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
     },
   },
 });
